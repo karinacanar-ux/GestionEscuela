@@ -1,0 +1,156 @@
+﻿@model GestionEscuela.ViewModels.MaestroClaseCreateVM
+
+@{
+    ViewData["Title"] = "Asignar profesor a clase";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Asignaciones</h1>
+<p class="text-muted">Asigna profesores a clases según su especialidad.</p>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-7">
+        <div class="card p-4 shadow-sm">
+            <h4 class="mb-3">Asignar profesor a clase</h4>
+
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Profesor</label>
+                    <select asp-for="MaestroId" class="form-select" asp-items="Model.Maestros" id="maestroSelect">
+                        <option value="">-- Selecciona un profesor --</option>
+                    </select>
+                    <span asp-validation-for="MaestroId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Clase (solo permitidas)</label>
+                    <select asp-for="ClaseId" class="form-select" id="claseSelect" disabled>
+                        <option value="">-- Primero selecciona un profesor --</option>
+                    </select>
+                    <span asp-validation-for="ClaseId" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Asignar
+                </button>
+
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary ms-2">
+                    Volver al inicio
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<hr class="mt-5" />
+
+<h4 class="mb-3">Asignaciones actuales</h4>
+
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Profesor</th>
+                <th>Especialidad</th>
+                <th>Clase</th>
+                <th>Aula</th>
+                <th>Horario</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.AsignacionesActuales != null && Model.AsignacionesActuales.Any())
+            {
+                foreach (var a in Model.AsignacionesActuales)
+                {
+                    <tr>
+                        <td>@a.Maestro</td>
+                        <td>@a.Especialidad</td>
+                        <td>@a.Clase</td>
+                        <td>@a.Aula</td>
+                        <td>@a.Horario</td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-muted">Aún no hay asignaciones.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+
+            const maestroSelect = document.getElementById("maestroSelect");
+            const claseSelect = document.getElementById("claseSelect");
+
+            if (!maestroSelect || !claseSelect) {
+                console.error("No se encontraron maestroSelect/claseSelect en la vista.");
+                return;
+            }
+
+            const cargarClases = async () => {
+                const maestroId = maestroSelect.value;
+
+                claseSelect.innerHTML = "";
+                claseSelect.disabled = true;
+
+                if (!maestroId) {
+                    const opt = document.createElement("option");
+                    opt.value = "";
+                    opt.textContent = "-- Primero selecciona un profesor --";
+                    claseSelect.appendChild(opt);
+                    return;
+                }
+
+                try {
+                    const resp = await fetch(`/MaestroClases/GetClasesPermitidas?maestroId=${maestroId}`);
+                    const data = await resp.json();
+
+                    if (!data || data.length === 0) {
+                        const opt = document.createElement("option");
+                        opt.value = "";
+                        opt.textContent = "-- No hay clases compatibles para este profesor --";
+                        claseSelect.appendChild(opt);
+                        claseSelect.disabled = true;
+                        return;
+                    }
+
+                    const opt0 = document.createElement("option");
+                    opt0.value = "";
+                    opt0.textContent = "-- Selecciona una clase --";
+                    claseSelect.appendChild(opt0);
+
+                    data.forEach(x => {
+                        const opt = document.createElement("option");
+                        opt.value = x.value;
+                        opt.textContent = x.text;
+                        claseSelect.appendChild(opt);
+                    });
+
+                    claseSelect.disabled = false;
+
+                } catch (e) {
+                    console.error("Error cargando clases permitidas:", e);
+                }
+            };
+
+            maestroSelect.addEventListener("change", cargarClases);
+
+            // si ya viene seleccionado (por recarga), intenta cargar
+            cargarClases();
+        });
+    </script>
+}

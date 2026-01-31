@@ -1,0 +1,66 @@
+﻿@model GestionEscuela.Models.Maestro
+
+@{
+    ViewData["Title"] = "Eliminar profesor";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2 class="text-danger mb-1">Eliminar profesor</h2>
+        <p class="text-muted">
+            Esta acción no se puede deshacer. Confirma si deseas eliminar el profesor.
+        </p>
+    </div>
+
+    <div class="card border-danger shadow-sm">
+        <div class="card-body">
+
+            <div class="alert alert-warning d-flex align-items-center" role="alert">
+                <div class="me-2">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+                <div>
+                    <strong>Confirmación requerida:</strong> ¿Estás seguro de que deseas eliminar este profesor?
+                </div>
+            </div>
+
+            <form asp-action="Delete" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="MaestroId" />
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input class="form-control" value="@Model.Nombre" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Apellido</label>
+                    <input class="form-control" value="@Model.Apellido" readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Especialidad</label>
+                    <input class="form-control" value="@Model.Especialidad" readonly />
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Email</label>
+                    <input class="form-control" value="@Model.Email" readonly />
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Cancelar
+                    </a>
+
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Sí, eliminar profesor
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>

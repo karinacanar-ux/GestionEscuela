@@ -1,0 +1,55 @@
+﻿@model GestionEscuela.Models.Clase
+
+@{
+    ViewData["Title"] = "Eliminar clase";
+}
+
+<h1 class="text-danger">Eliminar clase</h1>
+<p class="text-muted">
+    Esta acción no se puede deshacer. Confirma si deseas eliminar la clase.
+</p>
+
+<hr />
+
+<div class="border border-danger rounded p-4">
+
+    <div class="alert alert-warning d-flex align-items-center" role="alert">
+        <strong class="me-2">⚠ Confirmación requerida:</strong>
+        ¿Estás seguro de que deseas eliminar esta clase?
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Nombre de la clase</label>
+        <input class="form-control" value="@Model.NombreClase" readonly />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Aula</label>
+        <input class="form-control" value="@Model.Aula" readonly />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">Horario</label>
+        <input class="form-control" value="@Model.Horario" readonly />
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            ⚠ @TempData["Error"]
+        </div>
+    }
+
+
+    <form asp-action="Delete" method="post" class="d-flex justify-content-between mt-4">
+        <input type="hidden" asp-for="ClaseId" />
+
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            ← Cancelar
+        </a>
+
+        <button type="submit" class="btn btn-danger">
+            🗑️ Sí, eliminar clase
+        </button>
+    </form>
+</div>

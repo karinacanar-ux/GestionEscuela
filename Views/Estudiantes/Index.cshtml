@@ -1,0 +1,115 @@
+﻿@model IEnumerable<GestionEscuela.Models.Estudiante>
+
+@{
+    ViewData["Title"] = "Estudiantes";
+}
+
+<div class="container mt-4">
+
+    <!-- Encabezado -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+        <div>
+            <h2 class="mb-1">Estudiantes</h2>
+            <p class="text-muted mb-0">
+                Registra, edita y consulta la información de los estudiantes del sistema.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-1"></i> Nuevo estudiante
+            </a>
+
+            <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                <i class="bi bi-house me-1"></i> Volver al inicio
+            </a>
+        </div>
+    </div>
+
+    <!-- Tarjeta contenedora -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <!-- Buscador  -->
+            <div class="input-group mb-3">
+                <span class="input-group-text">
+                    <i class="bi bi-search"></i>
+                </span>
+                <input type="text"
+                       id="searchBox"
+                       class="form-control"
+                       placeholder="Buscar por nombre o apellido" />
+            </div>
+
+                
+
+                    <div class="mt-4 text-muted small">
+                        Sugerencia: registra primero <b>Profesores</b> y <b>Clases</b> para asignaciones más rápidas.
+                    </div>
+                </div>
+            
+                <!-- Tabla bonita -->
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Apellido</th>
+                                <th>Fecha de nacimiento</th>
+                                <th>Grado</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tbody id="tablaEstudiantes">
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td class="fw-semibold">@item.Nombre</td>
+            <td>@item.Apellido</td>
+            <td>@item.FechaNacimiento.ToString("dd/MM/yyyy")</td>
+            <td>
+                <span class="badge bg-light text-dark border">
+                    @item.Grado
+                </span>
+            </td>
+            <td class="text-end">
+                <a asp-action="Edit" asp-route-id="@item.EstudianteId"
+                   class="btn btn-outline-primary btn-sm">Editar</a>
+
+                <a asp-action="Details" asp-route-id="@item.EstudianteId"
+                   class="btn btn-outline-secondary btn-sm">Ver</a>
+
+                <a asp-action="Delete" asp-route-id="@item.EstudianteId"
+                   class="btn btn-outline-danger btn-sm">Eliminar</a>
+            </td>
+        </tr>
+    }
+</tbody>
+
+                    </table>
+                </div>
+            
+
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        const searchBox = document.getElementById("searchBox");
+        const tabla = document.getElementById("tablaEstudiantes");
+
+        searchBox.addEventListener("keyup", function () {
+            const query = this.value;
+
+            fetch(`/Estudiantes?search=${query}`)
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, "text/html");
+                    const newTbody = doc.getElementById("tablaEstudiantes");
+                    tabla.innerHTML = newTbody.innerHTML;
+                });
+        });
+    </script>
+}

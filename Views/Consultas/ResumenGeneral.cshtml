@@ -1,0 +1,64 @@
+﻿@{
+    ViewData["Title"] = "Resumen general";
+    var top = ViewBag.TopClases as IEnumerable<dynamic>;
+}
+
+<h2>Resumen general</h2>
+<p class="text-muted">Estadísticas rápidas del sistema.</p>
+<hr />
+
+<div class="row g-3">
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <div class="text-muted">Estudiantes</div>
+            <h3>@ViewBag.TotalEstudiantes</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <div class="text-muted">Profesores</div>
+            <h3>@ViewBag.TotalMaestros</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <div class="text-muted">Clases</div>
+            <h3>@ViewBag.TotalClases</h3>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card p-3 shadow-sm">
+            <div class="text-muted">Asignaciones</div>
+            <h3>@(ViewBag.TotalAsignacionesMaestro + ViewBag.TotalAsignacionesEstudiante)</h3>
+        </div>
+    </div>
+</div>
+
+<hr class="mt-4" />
+
+<h4>Top clases con más estudiantes</h4>
+
+@if (top == null || !top.Any())
+{
+    <div class="text-muted">No hay datos todavía.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Clase</th>
+                <th>Cantidad de estudiantes</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var x in top)
+            {
+                <tr>
+                    <td>@x.Clase</td>
+                    <td>@x.Cantidad</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

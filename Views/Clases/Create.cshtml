@@ -1,0 +1,109 @@
+﻿@model GestionEscuela.Models.Clase
+
+@{
+    ViewData["Title"] = "Registrar clase";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2 class="mb-1">Registrar clase</h2>
+        <p class="text-muted">
+            Completa la información de la clase para registrarla en el sistema.
+        </p>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label class="form-label">Clase</label>
+                    <select asp-for="NombreClase" class="form-select" asp-items="ViewBag.Materias">
+                        <option value="">-- Seleccione una clase --</option>
+                    </select>
+                    <span asp-validation-for="NombreClase" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Aula</label>
+                    <select asp-for="Aula" class="form-select" id="AulaSelect" asp-items="ViewBag.Aulas">
+                        <option value="">-- Seleccione un aula --</option>
+                    </select>
+                    <span asp-validation-for="Aula" class="text-danger"></span>
+                    <div class="form-text">Al elegir un aula, se mostrarán solo los horarios disponibles.</div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Horario</label>
+                    <select asp-for="Horario" class="form-select" id="HorarioSelect" asp-items="ViewBag.Horarios">
+                        <option value="">-- Seleccione un horario --</option>
+                    </select>
+                    <span asp-validation-for="Horario" class="text-danger"></span>
+                    <div class="form-text">El horario se bloquea automáticamente si ya está ocupado en el aula.</div>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        ← Volver
+                    </a>
+
+                    <button type="submit" class="btn btn-primary">
+                        ✅ Guardar clase
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        async function cargarHorariosDisponibles() {
+            const aula = document.getElementById("AulaSelect").value;
+            const horarioSelect = document.getElementById("HorarioSelect");
+
+            // Guardar selección actual para intentar mantenerla
+            const seleccionado = horarioSelect.value;
+
+            // limpiar opciones (dejamos el placeholder)
+            horarioSelect.innerHTML = '<option value="">-- Seleccione un horario --</option>';
+
+            if (!aula) return;
+                        let horarios = [];
+            try {
+            const resp = await fetch(`/Clases/HorariosDisponibles?aula=${encodeURIComponent(aula)}`);
+            if (!resp.ok) return;
+            horarios = await resp.json();
+        } catch (e) {
+            return;
+        }
+
+
+            horarios.forEach(h => {
+                const opt = document.createElement("option");
+                opt.value = h;
+                opt.textContent = h;
+                horarioSelect.appendChild(opt);
+            });
+
+            // si el valor previo sigue existiendo, lo mantenemos
+            if (horarios.includes(seleccionado)) {
+                horarioSelect.value = seleccionado;
+            }
+        }
+
+        // al cambiar aula -> refrescar horarios
+        document.getElementById("AulaSelect").addEventListener("change", cargarHorariosDisponibles);
+
+        // al cargar la página (por ejemplo cuando vuelve con errores)
+        window.addEventListener("load", cargarHorariosDisponibles);
+    </script>
+}

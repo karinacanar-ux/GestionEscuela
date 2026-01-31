@@ -1,0 +1,55 @@
+﻿@model IEnumerable<GestionEscuela.Models.MaestroClase>
+
+@{
+    ViewData["Title"] = "Clases por profesor";
+    var maestros = ViewBag.Maestros as List<GestionEscuela.Models.Maestro>;
+}
+
+<h2>Clases por profesor</h2>
+<p class="text-muted">Clases que dicta cada profesor según sus asignaciones.</p>
+<hr />
+
+@if (maestros == null || maestros.Count == 0)
+{
+    <div class="alert alert-warning">No hay profesores registrados.</div>
+}
+else
+{
+    foreach (var m in maestros)
+    {
+        var clases = Model.Where(x => x.MaestroId == m.MaestroId).ToList();
+
+        <div class="card mb-3 p-3 shadow-sm">
+            <h5 class="mb-1">@m.Nombre @m.Apellido</h5>
+            <div class="text-muted">Especialidad: @m.Especialidad</div>
+            <hr />
+
+            @if (clases.Count == 0)
+            {
+                <div class="text-muted">Sin clases asignadas.</div>
+            }
+            else
+            {
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Clase</th>
+                            <th>Aula</th>
+                            <th>Horario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in clases)
+                        {
+                            <tr>
+                                <td>@c.Clase.NombreClase</td>
+                                <td>@c.Clase.Aula</td>
+                                <td>@c.Clase.Horario</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+}

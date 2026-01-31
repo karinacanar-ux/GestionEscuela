@@ -1,0 +1,47 @@
+﻿@model GestionEscuela.Models.EstudianteClase
+
+<div class="container mt-4">
+    <h2 class="mb-1">Asignar estudiante a clase</h2>
+    <p class="text-muted">Selecciona un estudiante y la clase correspondiente.</p>
+
+    @if (TempData["ok"] != null)
+    {
+        <div class="alert alert-success">@TempData["ok"]</div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <form method="post">
+                <div class="mb-3">
+                    <label class="form-label">Estudiante</label>
+                    <select name="estudianteId" class="form-select" asp-items="ViewBag.Estudiantes">
+                        <option value="">-- Seleccione un estudiante --</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Clase</label>
+                    <select name="claseId" class="form-select" asp-items="ViewBag.Clases">
+                        <option value="">-- Seleccione una clase --</option>
+                    </select>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+                        ← Volver
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        ✅ Guardar asignación
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

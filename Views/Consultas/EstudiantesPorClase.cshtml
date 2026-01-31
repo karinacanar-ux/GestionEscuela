@@ -1,0 +1,55 @@
+﻿@model IEnumerable<GestionEscuela.Models.EstudianteClase>
+
+@{
+    ViewData["Title"] = "Estudiantes por clase";
+    var clases = ViewBag.Clases as List<GestionEscuela.Models.Clase>;
+}
+
+<h2>Estudiantes por clase</h2>
+<p class="text-muted">Listado de estudiantes asignados a cada clase.</p>
+<hr />
+
+@if (clases == null || clases.Count == 0)
+{
+    <div class="alert alert-warning">No hay clases registradas.</div>
+}
+else
+{
+    foreach (var c in clases)
+    {
+        var alumnos = Model.Where(x => x.ClaseId == c.ClaseId).ToList();
+
+        <div class="card mb-3 p-3 shadow-sm">
+            <h5 class="mb-1">@c.NombreClase</h5>
+            <div class="text-muted">@c.Aula - @c.Horario</div>
+            <hr />
+
+            @if (alumnos.Count == 0)
+            {
+                <div class="text-muted">Sin estudiantes asignados.</div>
+            }
+            else
+            {
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Estudiante</th>
+                            <th>Grado</th>
+                            <th>Fecha nacimiento</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in alumnos)
+                        {
+                            <tr>
+                                <td>@a.Estudiante.Nombre @a.Estudiante.Apellido</td>
+                                <td>@a.Estudiante.Grado</td>
+                                <td>@a.Estudiante.FechaNacimiento.ToString("yyyy-MM-dd")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+}
